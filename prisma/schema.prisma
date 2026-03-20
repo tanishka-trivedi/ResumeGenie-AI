@@ -92,6 +92,7 @@ model Analysis {
   weaknesses      Json     // string[]
   suggestions     Json     // Suggestion[]
   keywords        Json     // { found: string[], missing: string[] }
+  scoreExplanation Json    // { overall: string, ats: string, keywords: string, formatting: string, experience: string }
   summary         String   @db.Text
   createdAt       DateTime @default(now())
 

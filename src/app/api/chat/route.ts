@@ -23,30 +23,32 @@ export async function POST(req: NextRequest) {
     }
 
     // Get or create chat session
+    let resumeContext: string | undefined;
     let chatSession;
     if (sessionId) {
       chatSession = await prisma.chatSession.findFirst({
         where: { id: sessionId, userId },
         include: { messages: { orderBy: { createdAt: "asc" } } },
       });
+      // Get resume context from session context field
+      resumeContext = chatSession?.context || undefined;
     }
 
     if (!chatSession) {
+      // Get resume context if resumeId provided
+      if (resumeId) {
+        const resume = await prisma.resume.findFirst({ where: { id: resumeId, userId } });
+        resumeContext = resume?.rawText;
+      }
+
       chatSession = await prisma.chatSession.create({
         data: {
           userId,
           title: message.slice(0, 50) + (message.length > 50 ? "..." : ""),
-          context: resumeId ? undefined : undefined,
+          context: resumeContext,
         },
         include: { messages: true },
       });
-    }
-
-    // Get resume context if resumeId provided
-    let resumeContext: string | undefined;
-    if (resumeId) {
-      const resume = await prisma.resume.findFirst({ where: { id: resumeId, userId } });
-      resumeContext = resume?.rawText;
     }
 
     // Format conversation history

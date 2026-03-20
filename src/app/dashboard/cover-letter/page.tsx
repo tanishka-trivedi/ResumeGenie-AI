@@ -43,17 +43,28 @@ export default function CoverLetterPage() {
 
   const handleSave = async () => {
     if (!letterId) return;
-    await fetch("/api/cover-letter", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: letterId, content: letter }),
-    });
-    setSaved(true); toast.success("Saved!");
+    try {
+      const res = await fetch("/api/cover-letter", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: letterId, content: letter }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      setSaved(true);
+      toast.success("Saved!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to save");
+    }
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(letter);
-    toast.success("Copied to clipboard");
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(letter);
+      toast.success("Copied to clipboard");
+    } catch {
+      toast.error("Failed to copy to clipboard");
+    }
   };
 
   const handleDownload = () => {

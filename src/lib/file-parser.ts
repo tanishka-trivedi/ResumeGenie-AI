@@ -38,7 +38,7 @@ export async function parseFile(
   mimeType: string,
   fileName: string
 ): Promise<string> {
-  const ext = fileName.toLowerCase().split(".").pop();
+  const ext = fileName.toLowerCase().split(".").pop() || "";
 
   if (mimeType === "application/pdf" || ext === "pdf") {
     return parsePDF(buffer);

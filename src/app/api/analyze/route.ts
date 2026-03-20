@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
         suggestions: aiResult.suggestions,
         keywords: aiResult.keywords,
         summary: aiResult.summary,
+        scoreExplanation: aiResult.scoreExplanation,
       },
     });
 
